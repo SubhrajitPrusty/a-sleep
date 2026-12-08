@@ -16,7 +16,7 @@ case "$unit" in
   s) mult=1 ;;
 esac
 
-wake_at=$(( $(date +%s) + num * mult ))
+wake_at=$(( $(date +%s) + 10#$num * mult ))  # 10#: "08h" is not octal
 mkdir -p "$STATE"
 echo "$wake_at" > "$STATE/sleeping"
 rm -f "$STATE/snooze"

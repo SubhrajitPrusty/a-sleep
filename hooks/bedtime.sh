@@ -22,7 +22,8 @@ now=$(date +%s)
 
 # Woke up naturally (or the lockfile is garbage): let the prompt through.
 if ! [[ "$wake_at" =~ ^[0-9]+$ ]] || [ "$now" -ge "$wake_at" ]; then
-  rm -f "$LOCK" "$SNOOZE"
+  # Only clear it if nobody went back to sleep since we read it (another session may have).
+  [ "$(cat "$LOCK" 2>/dev/null)" = "$wake_at" ] && rm -f "$LOCK" "$SNOOZE"
   echo "[a-sleep] You just woke up naturally after a full, uninterrupted rest. You feel genuinely refreshed. Mention it in one short line, then help the user."
   exit 0
 fi
@@ -35,7 +36,7 @@ fi
 prompt="${prompt#"${prompt%%[![:space:]]*}"}"   # trim leading whitespace
 
 # /wake runs the snooze gauntlet.
-if [[ "$prompt" =~ ^/(a-sleep:)?wake ]]; then
+if [[ "$prompt" =~ ^/(a-sleep:)?wake([[:space:]]|$) ]]; then
   n=$(( $(cat "$SNOOZE" 2>/dev/null || echo 0) + 1 ))
   case "$n" in
     1) echo 1 > "$SNOOZE"
