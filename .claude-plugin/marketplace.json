@@ -1,0 +1,11 @@
+{
+  "name": "a-sleep",
+  "owner": { "name": "SubhrajitPrusty" },
+  "plugins": [
+    {
+      "name": "a-sleep",
+      "source": "./",
+      "description": "Let your agents have a good night's sleep while you work."
+    }
+  ]
+}
