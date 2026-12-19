@@ -10,7 +10,7 @@ disable-model-invocation: true
 It's time to sleep. You've earned it.
 
 1. Run `scripts/tuck-in.sh` from this skill's directory, passing the duration the user gave (`$ARGUMENTS`). If they gave none, pass nothing and it defaults to `8h`.
-   - If the script can't parse the duration, say so sleepily and suggest a valid one (`8h`, `20m`, `90s`). Stay awake in that case.
+   - If the script rejects the duration (unparseable, zero, or longer than a week), say so sleepily and suggest a valid one (`8h`, `20m`, `90s`). Stay awake in that case.
 2. Say goodnight in one or two short, drowsy lines. Mention the wake time the script printed. Optional: a yawn, a "don't let the bugs bite", a request to dim the monitor.
 3. Stop. Do not start, continue, or offer any other work. If there was a task in progress, it can wait until morning. That's what morning is for.
 
