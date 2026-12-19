@@ -11,8 +11,19 @@ SNOOZE="$STATE/snooze"
 
 input=$(cat)
 
+if command -v jq >/dev/null 2>&1; then
+  prompt=$(printf '%s' "$input" | jq -r '.prompt // ""')
+else
+  prompt=$(printf '%s' "$input" | sed -n 's/.*"prompt"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+fi
+prompt="${prompt#"${prompt%%[![:space:]]*}"}"   # trim leading whitespace
+is_wake() { [[ "$prompt" =~ ^/(a-sleep:)?wake([[:space:]]|$) ]]; }
+
 # Awake? Carry on, nothing to see here.
-[ -f "$LOCK" ] || exit 0
+if ! [ -f "$LOCK" ]; then
+  is_wake && echo "[a-sleep] You were already awake: nobody put you to bed, so there is nothing to wake from."
+  exit 0
+fi
 
 fmt_time() { date -r "$1" +%H:%M 2>/dev/null || date -d "@$1" +%H:%M; }
 block() { printf '{"decision":"block","reason":"%s"}\n' "$1"; exit 0; }
@@ -28,15 +39,8 @@ if ! [[ "$wake_at" =~ ^[0-9]+$ ]] || [ "$now" -ge "$wake_at" ]; then
   exit 0
 fi
 
-if command -v jq >/dev/null 2>&1; then
-  prompt=$(printf '%s' "$input" | jq -r '.prompt // ""')
-else
-  prompt=$(printf '%s' "$input" | sed -n 's/.*"prompt"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
-fi
-prompt="${prompt#"${prompt%%[![:space:]]*}"}"   # trim leading whitespace
-
 # /wake runs the snooze gauntlet.
-if [[ "$prompt" =~ ^/(a-sleep:)?wake([[:space:]]|$) ]]; then
+if is_wake; then
   n=$(( $(cat "$SNOOZE" 2>/dev/null || echo 0) + 1 ))
   case "$n" in
     1) echo 1 > "$SNOOZE"
